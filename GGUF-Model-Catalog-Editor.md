@@ -1,14 +1,13 @@
 
-# Model Catalog Editot
+# Model Catalog Editor
 
 ## System Overview
 
-A complete solution for managing machine learning model metadata with:
+For Managing the catalog of models to be converted to GGUF:
 - **Redis-backed storage** for high-performance access
 - **Flask web interface** for user-friendly management
 - **CLI tools** for automated operations
 
-![System Architecture](https://i.imgur.com/fake-architecture.png) *(placeholder for actual diagram)*
 
 ## Core Components
 
