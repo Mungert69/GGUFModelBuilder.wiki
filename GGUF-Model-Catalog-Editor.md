@@ -72,7 +72,8 @@ graph TD
    {
      "host": "localhost",
      "port": 6379,
-     "ssl": false
+     "ssl": true,
+     "password" : ""
    }
    ```
 3. Launch application:
