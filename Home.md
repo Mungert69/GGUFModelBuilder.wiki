@@ -78,7 +78,7 @@ This will attempt to download and covert the top 100 models on huggingface. Warn
 | Component | Link |
 |-----------|------|
 | Model Converter | [GGUF Model Converter](wiki/Model-Converter) |
-| Catalog Editor | [GGUF Model Catalog Editor](wiki/Catalog-Editor) |
+| Catalog Editor | [GGUF Model Catalog Editor](wiki/GGUF-Model-Catalog-Editor) |
 
 
 ## 🛠️ Support
