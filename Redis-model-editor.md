@@ -1,6 +1,4 @@
-Here's the formatted Markdown version of your `redis_utils.py` overview for GitHub Wiki:
 
-```markdown
 # Redis Model Catalog Utility (`redis_utils.py`)
 
 ## Overview
