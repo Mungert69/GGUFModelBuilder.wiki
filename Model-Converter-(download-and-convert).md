@@ -77,54 +77,13 @@ add_metadata(
 | Error Case | Resolution |
 |------------|------------|
 | Missing HF Token | Checks .env file and environment variables |
-| Download Failure | Retries with exponential backoff |
 | Conversion Error | Logs detailed subprocess output |
 | Metadata Issues | Falls back to minimal metadata |
 
-## Dependencies
-```requirements
-huggingface-hub>=0.20.0
-python-dotenv>=1.0.0
-llama-cpp-python>=0.2.0
-```
 
-## File Structure
-```
-outputs/
-└── <model_name>/
-    ├── model.f16.gguf
-    ├── model.q4_0.gguf
-    └── README.md
-```
 
-## Usage Examples
 
-### Basic Conversion
-```bash
-python download_convert.py meta-llama/Llama-2-13b
-```
 
-### Force Re-download
-```bash
-rm -rf ./models/meta-llama_Llama-2-13b
-python download_convert.py meta-llama/Llama-2-13b
-```
 
-### Skip Existing
-```bash
-python download_convert.py meta-llama/Llama-2-7b --skip-existing
-```
 
-## Integration Points
-- Called by `model_converter.py` for batch processing
-- Outputs compatible with `make_files.py` for quantization
-- Updates Redis catalog via shared utilities
-
-## Troubleshooting
-
-| Symptom | Solution |
-|---------|----------|
-| "Invalid token" error | Verify HF_TOKEN in .env matches Hugging Face settings |
-| CUDA out of memory | Reduce parallel downloads with `--max-workers 1` |
-| SSL errors | Set `REQUESTS_CA_BUNDLE` environment variable |
 
