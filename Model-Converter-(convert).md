@@ -80,12 +80,12 @@ sequenceDiagram
 
 ## Configuration
 Environment variables required:
-```ini
-HF_TOKEN=your_huggingface_token
+```
+HF_API_TOKEN=your_huggingface_token
 REDIS_HOST=redis-server
 REDIS_PORT=6379
-MIN_DISK_GB=200
-MAX_PARAMS=100B
+REDIS_PASSWORD=xxx
+
 ```
 
 ## Error Handling
