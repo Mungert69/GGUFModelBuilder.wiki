@@ -72,14 +72,14 @@ This will attempt to download and covert the top 100 models on huggingface. Warn
 - NVIDIA CUDA (optional)
 - 200GB+ disk space
 
+
 ## 📚 Documentation
 
-| Component | Description | 
-|-----------|-------------|
-| [Model Converter](model_converter) | Core conversion pipeline |
-| [Redis Catalog](redis_catalog) | Model management system |
-| [Build System](build_system) | Patched llama.cpp compilation |
-| [Quantization](quantization) | Precision optimization guide |
+| Component | Link |
+|-----------|------|
+| Model Converter | [GGUF Model Converter](wiki/Model-Converter) |
+| Catalog Editor | [GGUF Model Catalog Editor](wiki/Catalog-Editor) |
+
 
 ## 🛠️ Support
 - [Troubleshooting Guide](troubleshooting)
