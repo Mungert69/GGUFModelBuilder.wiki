@@ -49,11 +49,22 @@ graph TB
 ## 🏁 Getting Started
 
 ### Quick Start
+
+Set env vars
+HF_API_TOKEN=xxxxx
+
+Set up Redis server to store model conversion progress
+Set env vars
+REDIS_SERVER=yourserver.com
+REDIS_PORT=6379
+REDIS_PASSWORD=xxxx
+
 ```bash
 git clone https://github.com/yourorg/GGUFModelBuilder
 cd GGUFModelBuilder
-python model_converter.py --demo
+python model_converter.py 
 ```
+This will attempt to download and covert the top 100 models on huggingface. Warning this is a very resource intensive.
 
 ### System Requirements
 - Python 3.8+
