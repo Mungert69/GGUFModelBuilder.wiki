@@ -93,14 +93,7 @@ def build_and_copy(clean: bool = True) -> bool:
 | Build failure | Cleans and retries once |
 | CMake error | Verifies dependency installation |
 
-## Dependencies
 
-```requirements
-cmake>=3.10
-make>=4.0
-patch>=2.7
-git>=2.20
-```
 
 ## Typical Workflow
 
