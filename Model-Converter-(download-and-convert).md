@@ -82,6 +82,21 @@ add_metadata(
 
 
 
+## File Structure
+```
+outputs/
+└── <model_name>/
+    ├── model.f16.gguf
+    ├── model.q4_0.gguf
+    └── README.md
+```
+
+## Usage Examples
+
+### Basic Conversion
+```bash
+python download_convert.py meta-llama/Llama-2-13b
+```
 
 
 
