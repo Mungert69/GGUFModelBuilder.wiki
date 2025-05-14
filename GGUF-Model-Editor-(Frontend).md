@@ -1,5 +1,5 @@
 
-# Flask Web Application for Redis Model Catalog Editor
+# Flask Web Application Redis Model Catalog Editor (app.py)
 
 ## Overview
 This file defines the main Flask web application for a Redis-backed model catalog editor. It provides a user-friendly web interface for managing model entries stored in a Redis database.
