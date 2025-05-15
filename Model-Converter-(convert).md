@@ -109,12 +109,6 @@ converter = ModelConverter()
 converter.convert_model("meta-llama/Llama-2-7b")
 ```
 
-## Monitoring
-Key metrics to track:
-- `models_processed`: Count of successful conversions
-- `disk_usage`: Available space during operations
-- `conversion_time`: Performance metrics per model
-- `failure_rate`: Error statistics
 
 ## Maintenance
 
