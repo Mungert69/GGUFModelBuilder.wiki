@@ -1,142 +1,139 @@
 
-# Model Converter System (`model_converter.py`)
+## What is `model_converter.py`?
 
-## Overview
-The Model Converter is the central orchestration system for automating the end-to-end conversion pipeline of machine learning models from Hugging Face Hub into GGUF format. It integrates with Redis for catalog management and handles all stages from discovery to deployment.
+`model_converter.py` is the central automation script for managing the end-to-end process of:
 
-![Conversion Pipeline](https://i.imgur.com/fake-pipeline.png) *(conversion workflow diagram placeholder)*
+* Downloading models from Hugging Face
+* Converting them to GGUF format (for `llama.cpp`)
+* Quantizing and uploading them
+* Managing a Redis-based catalog of models
+* Handling disk space and cache
+* Detecting Mixture-of-Experts (MoE) models
+* Running as a batch daemon or for a single model
 
-## Core Architecture
-
-### ModelConverter Class
-```python
-class ModelConverter:
-    def __init__(self, hf_token=None, redis_host='localhost', ...):
-        # Initializes authentication, disk thresholds, and operational parameters
-```
-
-### Key Functionality Areas
-1. **Authentication & Initialization**
-   - Hugging Face Hub credentials
-   - Redis connection setup
-   - Operational thresholds (disk space, model size limits)
-
-2. **Resource Management**
-   - Disk space estimation and cleanup
-   - Cache management
-   - Parallel processing controls
-
-3. **Catalog Integration**
-   - Redis CRUD operations
-   - Metadata synchronization
-   - Status tracking (converted/pending/failed)
-
-4. **Conversion Pipeline**
-   - Model download
-   - Format conversion
-   - Quantization
-   - Hub upload
-
-## Key Methods
-
-### Disk Management
-| Method | Description |
-|--------|-------------|
-| `calculate_required_space()` | Estimates space needed for conversion |
-| `aggressive_cache_cleanup()` | Frees disk space by removing cache files |
-| `check_disk_space()` | Verifies sufficient space before conversion |
-
-### Model Processing
-| Method | Description |
-|--------|-------------|
-| `convert_model()` | Main conversion orchestrator |
-| `run_script()` | Executes external scripts with real-time output |
-| `estimate_parameters()` | Calculates model size from config |
-
-### Catalog Operations
-| Method | Description |
-|--------|-------------|
-| `update_catalog()` | Syncs model metadata to Redis |
-| `get_unconverted_models()` | Filters models needing processing |
-| `mark_model_status()` | Updates conversion state |
-
-## Conversion Pipeline
-```mermaid
-sequenceDiagram
-    participant M as ModelConverter
-    participant R as Redis
-    participant H as HuggingFace
-    
-    M->>R: Get unconverted models
-    R-->>M: Model list
-    loop For each model
-        M->>M: Check disk space
-        M->>H: Download model
-        M->>M: Convert to GGUF
-        M->>H: Upload quantized files
-        M->>R: Update catalog status
-    end
-```
-
-## Configuration
-Environment variables required:
-```
-HF_API_TOKEN=your_huggingface_token
-REDIS_HOST=redis-server
-REDIS_PORT=6379
-REDIS_PASSWORD=xxx
-
-```
-
-## Error Handling
-The system implements:
-- Retry mechanisms for failed conversions
-- Automatic cache clearing when space is low
-- Status tracking for troubleshooting
-- Exclusion lists for problematic models
-
-## Usage Examples
-
-### Command Line
-```bash
-python model_converter.py --daemon  # Run as continuous service
-python model_converter.py --single model_name  # Process specific model
-```
-
-### Integration
-```python
-converter = ModelConverter()
-converter.convert_model("meta-llama/Llama-2-7b")
-```
-
-
-## Maintenance
-
-### Recommended Practices
-- Regularly review Redis catalog for stale entries
-- Monitor disk space on conversion nodes
-- Update exclusion lists as needed
-- Rotate logs for long-running daemons
-
-## Troubleshooting
-
-| Symptom | Solution |
-|---------|----------|
-| Stuck conversions | Check `tmp/` directory for locks |
-| Redis connection failures | Verify credentials and network ACLs |
-| Hugging Face timeouts | Implement retry logic in calling code |
-| Disk space errors | Increase cleanup aggressiveness |
-
-## Related Components
-- `download_convert.py`: Handles model downloads
-- `make_files.py`: Manages quantization
-- `upload-files.py`: Handles Hub uploads
-- `redis_utils.py`: Catalog management
+It is designed to be run as a service (daemon) or for single model conversion.
 
 ---
 
-> **Note**: For production deployments, consider implementing:
-> - Health checks
-> - Alerting on failures
-> - Conversion prioritization logic
-> - Cluster support for parallel processing
+## Key Features
+
+* **Disk Space Management**: Checks and manages disk space before conversion, cleans up cache and old files as needed.
+* **Redis Catalog Integration**: Tracks all models, their conversion status, attempts, quantizations, errors, and metadata in a Redis database.
+* **Hugging Face Integration**: Authenticates, downloads, and uploads models using the Hugging Face Hub API.
+* **MoE Model Detection**: Detects if a model is a Mixture-of-Experts using config and README analysis.
+* **Batch and Single Model Processing**: Can process all unconverted models in the catalog or a single specified model.
+* **Pipeline Automation**: Runs the full pipeline: download, convert, quantize, upload, and update catalog.
+* **Cache and Cleanup**: Aggressively cleans up cache and working directories to save space.
+
+---
+
+## How Does It Work?
+
+### 1. Initialization
+
+* Loads environment variables (for Redis, Hugging Face, etc)
+* Connects to Redis and Hugging Face
+* Sets up disk space and conversion parameters
+
+### 2. Model Selection
+
+* Loads trending models from Hugging Face or uses the Redis catalog
+* Updates the catalog with new models if needed
+
+### 3. Conversion Pipeline
+
+For each model:
+
+* Checks disk space and cleans up if needed
+* Downloads and converts the model to GGUF (BF16) using `download_convert.py`
+* Quantizes the model using `make_files.py` (with special handling for MoE if needed)
+* Uploads all quantized files using `upload-files.py`
+* Updates the catalog with conversion status, attempts, errors, and quantizations
+
+### 4. Modes of Operation
+
+* **Daemon Mode**: Runs in a loop, processing all unconverted models every 15 minutes
+* **Single Model Mode**: Processes a single model specified by the user
+
+---
+
+## Usage
+
+### Command-Line Usage
+
+```bash
+python model_converter.py --daemon
+```
+
+Runs as a continuous service, processing all unconverted models in the catalog.
+
+```bash
+python model_converter.py --single company/model_name
+```
+
+Processes a single model (downloads, converts, quantizes, uploads, updates catalog).
+
+### Arguments
+
+* `--daemon`: Run as a continuous service (batch mode)
+* `--single MODEL_NAME`: Process a specific model (e.g., `ibm-granite/granite-4.0-tiny-preview`)
+
+---
+
+## Main Methods
+
+* `convert_model(model_id, is_moe)`: Runs the full pipeline for a single model
+* `run_conversion_cycle()`: Processes all unconverted models in the catalog
+* `start_daemon()`: Runs `run_conversion_cycle()` in a loop with a 15-minute sleep
+* `update_catalog(models)`: Adds new models to the Redis catalog
+* `can_fit_model(model_id)`: Checks if there is enough disk space for conversion
+* `cleanup_hf_cache(model_id)`: Cleans up Hugging Face cache for a model or all models
+* `aggressive_cache_cleanup()`: Cleans all caches and temp files
+
+---
+
+## Example Flow
+
+```mermaid
+flowchart TD
+    A[Start (daemon or single)] --> B[Load/Update Catalog]
+    B --> C{Enough Disk Space?}
+    C -- No --> D[Cleanup Cache]
+    D --> C
+    C -- Yes --> E[Download & Convert (BF16)]
+    E --> F[Quantize (Q4_K, Q6_K, etc.)]
+    F --> G[Upload to HF]
+    G --> H[Update Catalog]
+    H --> I{More Models?}
+    I -- Yes --> C
+    I -- No --> J[Sleep/Exit]
+```
+
+---
+
+## Best Practices & Recommendations
+
+* **Environment**: Ensure `.env` contains valid Hugging Face and Redis credentials
+* **Redis**: The catalog is persistent and shared; use the web UI for manual edits if needed
+* **Disk Space**: The script is aggressive about cleaning up, but you should monitor disk usage if running many large models
+* **Extensibility**: You can add new quantization types or model handling by editing the helper scripts (`make_files.py`, etc)
+* **Error Handling**: Errors are logged in the Redis catalog for each model; check the `error_log` field for troubleshooting
+
+---
+
+## When to Use
+
+* Automated LLM conversion and quantization for `llama.cpp`
+* Batch processing of many models
+* Catalog management for a large set of models
+* Continuous integration for new/trending models
+
+---
+
+## Summary
+
+`model_converter.py` is the automation backbone for this codebase, orchestrating the full lifecycle of LLM conversion, quantization, cataloging, and uploading, with robust error handling and resource management. Use it as your main entry point for large-scale or automated model processing.
+
+---
+
+
