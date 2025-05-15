@@ -94,7 +94,21 @@ Processes a single model (downloads, converts, quantizes, uploads, updates catal
 
 ## Example Flow
 
-<pre> ```mermaid flowchart TD A[Start (daemon or single)] --> B[Load/Update Catalog] B --> C{Enough Disk Space?} C -- No --> D[Cleanup Cache] D --> C C -- Yes --> E[Download & Convert (BF16)] E --> F[Quantize (Q4_K, Q6_K, etc.)] F --> G[Upload to HF] G --> H[Update Catalog] H --> I{More Models?} I -- Yes --> C I -- No --> J[Sleep/Exit] ``` </pre>
+```mermaid
+flowchart TD
+    A["Start (daemon or single)"] --> B["Load/Update Catalog"]
+    B --> C{"Enough Disk Space?"}
+    C -- "No" --> D["Cleanup Cache"]
+    D --> C
+    C -- "Yes" --> E["Download & Convert (BF16)"]
+    E --> F["Quantize (Q4_K, Q6_K, etc.)"]
+    F --> G["Upload to HF"]
+    G --> H["Update Catalog"]
+    H --> I{"More Models?"}
+    I -- "Yes" --> C
+    I -- "No" --> J["Sleep/Exit"]
+
+``` 
 
 ---
 
