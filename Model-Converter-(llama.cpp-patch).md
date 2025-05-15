@@ -1,146 +1,113 @@
 
-# Llama.cpp Build Automation (`build_llama.py`)
+## What is `build_llama.py`?
 
-## Overview
-Automates the end-to-end process of building patched versions of llama.cpp with custom optimizations and deployment.
+`build_llama.py` is a utility script that automates the process of:
+
+- Keeping your local `llama.cpp` repository up to date  
+- Applying custom patches (for quantization and imatrix support)  
+- Building the `llama.cpp` binaries with the correct CMake options  
+- Copying the resulting binaries to the main `llama.cpp` directory for use by the rest of the pipeline  
+
+This ensures that your model conversion and quantization tools always use the latest and properly patched version of `llama.cpp`.
+
+---
+
+## What Does It Do?
+
+### Prepares the `llama.cpp` repo:
+
+- Resets any local changes (stashes and drops them if present)  
+- Cleans untracked files  
+- Pulls the latest changes from GitHub  
+
+### Applies custom patches:
+
+- Tries to apply two patch files (`my_quant_changes.patch` and `imatrix_word_boundary.patch`) using several methods:
+  - `patch` command  
+  - `git apply`  
+  - 3-way merge if needed  
+- If patching fails, it provides hints for manual resolution
+
+### Configures and builds `llama.cpp`:
+
+- Runs CMake with OpenBLAS and disables CURL  
+- Builds the binaries in release mode  
+
+### Copies binaries:
+
+- Copies all built binaries from the build directory to the main `llama.cpp` directory
+
+---
+
+## Usage
+
+### Command-Line
 
 ```bash
-python build_llama.py [--clean] [--no-patch]
+python build_llama.py
+````
+
+No arguments are needed.
+The script expects:
+
+* Your `llama.cpp` repo at `~/code/models/llama.cpp`
+* Patch files in the current directory:
+
+  * `my_quant_changes.patch`
+  * `imatrix_word_boundary.patch`
+
+---
+
+## What Happens on Run?
+
+* If the `llama.cpp` directory or patch files are missing, it will exit with an error
+* If all steps succeed, you’ll see “Build successful!” and the binaries will be ready for use
+
+---
+
+## When Should You Use It?
+
+* After pulling new changes from the upstream `llama.cpp` repo
+* After updating your patch files
+* Before running model conversions if you want to ensure you have the latest and correctly patched binaries
+
+---
+
+## Example Output
+
+```
+Forcefully resetting repository...
+Pulling latest changes...
+Attempting system patch from src directory...
+Configuring build...
+Building...
+Copying binaries...
+
+Build successful!
 ```
 
-## Build Pipeline
-```mermaid
-graph LR
-    A[Clean Repo] --> B[Apply Patches]
-    B --> C[CMake Configure]
-    C --> D[Make Build]
-    D --> E[Copy Binaries]
-    E --> F[Verify Build]
-```
+---
 
-## Key Features
-- **Patch Management**: Supports multiple patch application strategies
-- **Build Optimization**: Configures for OpenBLAS and hardware acceleration
-- **Atomic Operations**: Ensures clean builds every time
-- **Binary Deployment**: Automatic copying to target directories
+## Integration
 
-## Core Components
+`model_converter.py` will call `build_and_copy()` (from this script) automatically in daemon mode after each conversion cycle, so you usually don’t need to run it manually unless you’re debugging or updating patches.
 
-### 1. Path Configuration
-```python
-LLAMA_DIR = "llama.cpp"
-BUILD_DIR = "llama.cpp/build"
-BIN_DIR = "bin"
-PATCHES = ["patches/custom_opt.patch"]
-```
-
-### 2. Command Definitions
-| Command | Purpose |
-|---------|---------|
-| `CMAKE_CMD` | Configures with OpenBLAS support |
-| `MAKE_CMD` | Parallel build with optimized flags |
-| `COPY_CMD` | Deploy binaries to target location |
-
-### 3. Critical Functions
-
-#### `run_command()`
-```python
-def run_command(cmd: str, cwd: str = None) -> bool:
-    """Executes shell command with full error handling"""
-    try:
-        subprocess.run(cmd, shell=True, check=True, cwd=cwd)
-        return True
-    except subprocess.CalledProcessError as e:
-        logger.error(f"Command failed: {e.cmd}")
-        return False
-```
-
-#### `apply_patch()`
-```python
-def apply_patch(patch_file: str) -> bool:
-    """Attempts multiple patch strategies:
-    1. System patch
-    2. git apply
-    3. 3-way merge
-    """
-```
-
-#### `build_and_copy()`
-```python
-def build_and_copy(clean: bool = True) -> bool:
-    """Orchestrates full build pipeline:
-    1. Repository preparation
-    2. Patch application
-    3. CMake configuration
-    4. Compilation
-    5. Binary deployment
-    """
-```
-
-## Build Options
-
-| Flag | Description |
-|------|-------------|
-| `--clean` | Force clean rebuild (default: True) |
-| `--no-patch` | Skip patch application |
-| `--jobs N` | Set parallel make jobs |
-
-## Error Recovery
-
-| Error | Automatic Resolution |
-|-------|----------------------|
-| Patch failure | Attempts 3 fallback methods |
-| Build failure | Cleans and retries once |
-| CMake error | Verifies dependency installation |
-
-
-
-## Typical Workflow
-
-1. **Preparation**:
-   ```bash
-   git clone https://github.com/ggerganov/llama.cpp
-   ```
-
-2. **Build**:
-   ```bash
-   python build_llama.py --jobs 8
-   ```
-
-3. **Verify**:
-   ```bash
-   ./bin/main -h
-   ```
-
-## Patch Management
-
-### Creating Patches
-```bash
-git diff > patches/my_feature.patch
-```
-
-### Patch Validation
-```python
-# Checks patch compatibility before application
-verify_patch(patch_file)
-```
-
-## Performance Tips
-
-1. **Cache Builds**: Disable `--clean` for iterative development
-2. **Parallelize**: Set `--jobs` to CPU core count
-3. **Prebuilt Dependencies**: Install OpenBLAS system packages
+---
 
 ## Troubleshooting
 
-| Issue | Solution |
-|-------|----------|
-| "CMake not found" | Install build-essential package |
-| Patch rejects | Update base llama.cpp version |
-| OpenBLAS errors | Set `-DLLAMA_BLAS=OFF` |
-| CUDA failures | Verify nvcc version |
+* If patching fails, the script will print detailed errors and hints for regenerating the patch or resolving upstream changes
+* If the build fails, check the output for CMake or compiler errors
 
-## Integration
-- Called by `model_converter.py` for end-to-end pipelines
-- Compatible with CI/CD systems
-- Outputs versioned binaries for reproducibility
+---
+
+## Summary Table
+
+| Step          | What it does                                      |
+| ------------- | ------------------------------------------------- |
+| Prepare repo  | Reset, clean, pull latest `llama.cpp`             |
+| Apply patches | Try patch, git apply, or 3-way merge              |
+| Build         | CMake configure and build with OpenBLAS           |
+| Copy binaries | Copy built binaries to main `llama.cpp` directory |
+
+
