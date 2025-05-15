@@ -90,11 +90,11 @@ graph TD
 
 **CLI Operations:**
 ```bash
-# Add new model
-python redis_utils.py add_model --id model_123 --info '{"status":"pending"}'
+# Add a model
+catalog.add_model("company/model", {"converted": False, ...})
 
-# Export catalog
-python redis_utils.py backup_to_file --path backup.json
+# Get a model
+model = catalog.get_model("company/model")
 ```
 
 ## Maintenance
