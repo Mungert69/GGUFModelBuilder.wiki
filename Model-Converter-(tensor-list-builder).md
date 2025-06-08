@@ -84,12 +84,6 @@ At the end, it prints a single line you can copy-paste into your quantization co
 
 ---
 
-## Example Flow
-
-*Mermaid diagram (not included here)*
-
----
-
 ## Integration
 
 * Used by: `make_files.py` (for advanced quantization).
@@ -106,7 +100,5 @@ At the end, it prints a single line you can copy-paste into your quantization co
 | Analyze tensors    | Applies rules to suggest per-tensor quantization  |
 | Output suggestions | Prints changes and `--tensor-type` arguments      |
 
-```
 
-Let me know if you want me to add the Mermaid flow or anything else!
 
